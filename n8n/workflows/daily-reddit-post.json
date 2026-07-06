@@ -1,0 +1,95 @@
+{
+  "name": "Daily Reddit Post",
+  "nodes": [
+    {
+      "id": "cron-1",
+      "name": "Every day at 09:00",
+      "type": "n8n-nodes-base.cron",
+      "typeVersion": 1,
+      "position": [200, 300],
+      "parameters": {
+        "triggerTimes": {
+          "item": [
+            {
+              "mode": "everyDay",
+              "hour": 9,
+              "minute": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "rss-1",
+      "name": "RSS Feed",
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1,
+      "position": [400, 300],
+      "parameters": {
+        "url": "https://example.com/feed.xml"
+      }
+    },
+    {
+      "id": "code-1",
+      "name": "Normalise to PostPayload",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [600, 300],
+      "parameters": {
+        "jsCode": "// Normalise the first RSS item into the poster-service payload shape.\n//\n// This is the single swap point for content sources:\n// replace the RSS Feed node above (and update the input read here)\n// to switch to manual content, LLM-generated text, or any other source.\n//\n// Output contract: { title, body?, url?, subreddit? }\n// - Provide exactly one of body or url (not both).\n// - subreddit: null → poster-service uses REDDIT_DEFAULT_SUBREDDIT env var.\n\nconst item = $input.first();\n\nreturn [{\n  json: {\n    title: (item.json.title ?? 'Untitled').trim().slice(0, 300),\n    url:   item.json.link ?? null,\n    body:  null,\n    subreddit: null\n  }\n}];"
+      }
+    },
+    {
+      "id": "http-1",
+      "name": "POST to poster-service",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [800, 300],
+      "parameters": {
+        "method": "POST",
+        "url": "http://poster-service:8000/post/reddit",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "dry_run",
+              "value": "false"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyContentType": "json",
+        "jsonBody": "={{ $json }}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": false
+            }
+          }
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Every day at 09:00": {
+      "main": [
+        [{ "node": "RSS Feed", "type": "main", "index": 0 }]
+      ]
+    },
+    "RSS Feed": {
+      "main": [
+        [{ "node": "Normalise to PostPayload", "type": "main", "index": 0 }]
+      ]
+    },
+    "Normalise to PostPayload": {
+      "main": [
+        [{ "node": "POST to poster-service", "type": "main", "index": 0 }]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null
+}

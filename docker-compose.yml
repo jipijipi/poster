@@ -1,0 +1,54 @@
+services:
+
+  # -------------------------------------------------------------------------
+  # n8n — visual workflow orchestration
+  # Handles: Cron scheduling, RSS ingestion, content normalisation, HTTP calls
+  # to poster-service. Workflows live in ./n8n/workflows/ and are imported
+  # manually via the n8n UI (n8n does not auto-import from a directory).
+  # -------------------------------------------------------------------------
+  n8n:
+    image: n8nio/n8n:latest
+    restart: unless-stopped
+    ports:
+      - "5678:5678"
+    volumes:
+      - n8n_data:/home/node/.n8n
+      - ./n8n/workflows:/workflows:ro   # workflow JSONs available for reference / manual import
+    environment:
+      - N8N_BASIC_AUTH_ACTIVE=true
+      - N8N_BASIC_AUTH_USER=${N8N_BASIC_AUTH_USER}
+      - N8N_BASIC_AUTH_PASSWORD=${N8N_BASIC_AUTH_PASSWORD}
+      - N8N_HOST=localhost
+      - N8N_PORT=5678
+      - N8N_PROTOCOL=http
+      - GENERIC_TIMEZONE=${TIMEZONE:-Europe/Paris}
+
+  # -------------------------------------------------------------------------
+  # poster-service — Reddit posting, deduplication, post history
+  # Receives POST /post/reddit payloads from n8n, checks SQLite history to
+  # avoid duplicates, then submits to Reddit via PRAW.
+  # Reachable from n8n as http://poster-service:8000 (Docker bridge network).
+  # -------------------------------------------------------------------------
+  poster-service:
+    build: ./service
+    restart: unless-stopped
+    ports:
+      - "${POSTER_PORT:-8000}:8000"
+    volumes:
+      - poster_data:/data               # SQLite state.db persists across restarts
+    environment:
+      - REDDIT_CLIENT_ID=${REDDIT_CLIENT_ID}
+      - REDDIT_CLIENT_SECRET=${REDDIT_CLIENT_SECRET}
+      - REDDIT_REFRESH_TOKEN=${REDDIT_REFRESH_TOKEN}
+      - REDDIT_USER_AGENT=${REDDIT_USER_AGENT:-poster/1.0}
+      - REDDIT_DEFAULT_SUBREDDIT=${REDDIT_DEFAULT_SUBREDDIT:-test}
+      - STATE_DB_PATH=/data/state.db
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+volumes:
+  n8n_data:     # n8n configuration, credentials, workflow state
+  poster_data:  # SQLite post history (delete to reset deduplication)
