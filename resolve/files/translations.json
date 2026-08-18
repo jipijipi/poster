@@ -1,0 +1,62 @@
+{
+  "en": {
+    "default": {
+      "hook": "Can't stop scrolling?",
+      "instructions": "Put your phone down.",
+      "tagline": "Beat the scroll.",
+      "cta": "Download now"
+    },
+    "direct": {
+      "hook": "Stop scrolling.",
+      "instructions": "Set your phone down and walk away.",
+      "tagline": "Focus starts now.",
+      "cta": "Try Doomscroll Totem"
+    },
+    "challenge": {
+      "hook": "Can you leave your phone alone?",
+      "instructions": "Start the timer. Don't touch it.",
+      "tagline": "One touch and you lose.",
+      "cta": "Take the challenge"
+    }
+  },
+  "fr": {
+    "default": {
+      "hook": "Impossible d'arrêter de scroller ?",
+      "instructions": "Posez votre téléphone.",
+      "tagline": "Reprenez le contrôle.",
+      "cta": "Télécharger"
+    },
+    "direct": {
+      "hook": "Arrêtez de scroller.",
+      "instructions": "Posez votre téléphone et éloignez-vous.",
+      "tagline": "La concentration commence maintenant.",
+      "cta": "Essayez Doomscroll Totem"
+    },
+    "challenge": {
+      "hook": "Pouvez-vous laisser votre téléphone tranquille ?",
+      "instructions": "Lancez le minuteur. Ne le touchez plus.",
+      "tagline": "Un seul geste et vous perdez.",
+      "cta": "Relevez le défi"
+    }
+  },
+  "es": {
+    "default": {
+      "hook": "¿No puedes dejar de deslizar?",
+      "instructions": "Deja el teléfono.",
+      "tagline": "Recupera el control.",
+      "cta": "Descargar"
+    },
+    "direct": {
+      "hook": "Deja de deslizar.",
+      "instructions": "Deja el teléfono y aléjate.",
+      "tagline": "La concentración empieza ahora.",
+      "cta": "Prueba Doomscroll Totem"
+    },
+    "challenge": {
+      "hook": "¿Puedes dejar el teléfono en paz?",
+      "instructions": "Inicia el temporizador. No lo toques.",
+      "tagline": "Un toque y pierdes.",
+      "cta": "Acepta el reto"
+    }
+  }
+}
